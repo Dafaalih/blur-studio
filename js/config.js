@@ -16,8 +16,8 @@ GV.state = {
 };
 
 GV.colors = {
-  lime: '#c9f23c',
-  ink: '#111',
+  lime: '#D8F85E',
+  ink: '#212127',
   white: '#fff',
-  lineRGBA: { white: 'rgba(255,255,255,.22)', ink: 'rgba(17,17,17,.3)', lime: 'rgba(201,242,60,.6)' }
+  lineRGBA: { white: 'rgba(255,255,255,.22)', ink: 'rgba(33,33,39,.3)', lime: 'rgba(216,248,94,.6)' }
 };

@@ -311,7 +311,7 @@
       const K = plan.K;
       const shutterDur = Math.min(.085, S.trans * .18);
       const sh = shutterDur / S.trans;
-      const tc = S.tint === 'lime' ? 'rgb(201,242,60)' : S.tint === 'ink' ? 'rgb(17,17,17)' : null;
+      const tc = S.tint === 'lime' ? 'rgb(216,248,94)' : S.tint === 'ink' ? 'rgb(33,33,39)' : null;
       RB = place(B.src, W, H, 1);
 
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -351,7 +351,7 @@
     if (S.tl || S.tr) {
       const fs = Math.round(Math.min(W, H) * S.tsize / 100);
       const y = S.tpos === 'top' ? H * .06 + fs : S.tpos === 'mid' ? H * .5 + fs * .35 : H * .94;
-      ctx.font = `500 ${fs}px "Inter Tight",Arial,sans-serif`;
+      ctx.font = `500 ${fs}px "Inter",system-ui,sans-serif`;
       ctx.fillStyle = 'rgba(255,255,255,.93)';
       ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = fs * .4;
       ctx.textBaseline = 'alphabetic';

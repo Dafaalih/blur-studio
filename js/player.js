@@ -19,7 +19,7 @@
     $('#play').textContent = '❚❚'; $('#play').setAttribute('aria-label', 'Pause');
     const tick = now => {
       if (!S.playing) return;
-      let t = (now - t0) / 1000;
+      let t = Math.max(0, (now - t0) / 1000);
       if (t >= GV.total()) { t = 0; t0 = now; GV.audio.start(0); }   // loop
       GV.setT(t); GV.audio.fade(t);
       raf = requestAnimationFrame(tick);

@@ -293,7 +293,7 @@
     if (!n) return;
 
     const L = S.hold + S.trans;
-    const i = Math.min(Math.floor(t / L), n - 1), loc = t - i * L;
+    const i = clamp(Math.floor(t / L), 0, n - 1), loc = Math.max(0, t - i * L);
     const inTrans = i < n - 1 && loc >= S.hold;
     const p = inTrans ? clamp((loc - S.hold) / S.trans) : 0;
 

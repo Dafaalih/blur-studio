@@ -56,7 +56,7 @@
 
     rec.start(250);
     GV.audio.start(0);
-    const s0 = performance.now();
+    let s0 = null;
 
     const tick = now => {
       try {
@@ -66,7 +66,8 @@
           $('#msg').textContent = 'Stopped: the tab was hidden. Keep this tab in front while the video is being created.';
           return;
         }
-        const t = (now - s0) / 1000;
+        if (s0 === null) s0 = now;
+        const t = Math.max(0, (now - s0) / 1000);
         if (t >= T) { GV.frame(T); fill.style.width = '100%'; setTimeout(() => rec.stop(), 250); return; }
         GV.frame(t); GV.audio.fade(t);
         fill.style.width = t / T * 100 + '%';

@@ -1,0 +1,52 @@
+/* ========== base.css : design tokens, reset, typography ========== */
+:root {
+  --bg: #fff;
+  --bg2: #f3f3f1;
+  --fg: #111;
+  --mut: #6a6a6a;
+  --line: #e3e3e3;
+  --accent: #c9f23c;
+  --on: #111;
+  --pad: clamp(16px, 3vw, 28px);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141414; --bg2: #1d1d1d; --fg: #f3f3f3;
+    --mut: #a5a5a5; --line: #333; --accent: #d2f548;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141414; --bg2: #1d1d1d; --fg: #f3f3f3;
+  --mut: #a5a5a5; --line: #333; --accent: #d2f548;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15px/1.45 "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.01em;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 20;
+}
+
+button, label.fb { font: inherit; color: inherit; cursor: pointer; }
+button { background: none; border: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }

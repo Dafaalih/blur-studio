@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grid Video® Studio — madeatblur®</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<header class="top">
+  <a href="index.html" class="brand">madeatblur®</a>
+  <nav class="tnav" aria-label="Tools">
+    <a href="index.html">Studio</a>
+    <a href="grid.html" aria-current="page">Grid Video</a>
+    <a href="blob.html">Blob Tracker</a>
+  </nav>
+  <a href="https://madeatblur.pages.dev/#top">Portfolio ↗</a>
+</header>
+
+<div class="ws" id="ws">
+
+  <!-- ============ LEFT: STYLE ============ -->
+  <aside class="pl p-st" aria-label="Style">
+    <h2>( Style )</h2>
+
+    <div class="g"><h3>Effects</h3>
+      <div class="chips" data-fx>
+        <button data-t="fxGrain">Grain</button>
+        <button data-t="fxDreamy">Dreamy</button>
+        <button data-t="fxWarm">Warm</button>
+        <button data-t="fxFade">Fade</button>
+        <button data-t="fxVig">Vignette</button>
+        <button data-t="fxMono">B&amp;W</button>
+      </div>
+      <div class="row">
+        <label>Strength <b data-o="fxAmt" data-u="%"></b></label>
+        <input type="range" data-k="fxAmt" min="15" max="100" step="5" aria-label="Effect strength">
+      </div>
+    </div>
+
+    <div class="g"><h3>Transition</h3>
+      <div class="list" data-k="style">
+        <button data-v="random">Cluster <small>organic blocks</small></button>
+        <button data-v="sweep">Sweep <small>row &amp; diagonal</small></button>
+        <button data-v="center">Burst <small>center out</small></button>
+        <button data-v="outer">Outer-In <small>edges first</small></button>
+        <button data-v="columns">Patch <small>blocks &amp; curtain</small></button>
+        <button data-v="mix">Mix <small>all of them</small></button>
+      </div>
+    </div>
+
+    <div class="g"><h3>Cells</h3>
+      <div class="row">
+        <label>Across <b data-o="cells"></b></label>
+        <input type="range" data-k="cells" min="6" max="40" step="1" aria-label="Grid cells across">
+      </div>
+      <div class="row"><span class="l">Cell color</span>
+        <div class="seg" data-k="tint">
+          <button data-v="photo">Photo</button><button data-v="lime">Lime</button><button data-v="ink">Ink</button>
+        </div>
+      </div>
+      <div class="row"><span class="l">Photo fit</span>
+        <div class="seg" data-k="fit">
+          <button data-v="fit">Fit (bars)</button><button data-v="fill">Fill (crop)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="g"><h3>Grid lines</h3>
+      <label class="chk"><input type="checkbox" data-k="lines"> Show lines</label>
+      <div class="row">
+        <div class="seg" data-k="lc">
+          <button data-v="white">White</button><button data-v="ink">Ink</button><button data-v="lime">Lime</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="g"><h3>Motion</h3>
+      <div class="row">
+        <label>Time per photo <b data-o="hold" data-d="1" data-u="s"></b></label>
+        <input type="range" data-k="hold" min="0.2" max="3" step="0.1" aria-label="Time per photo">
+      </div>
+      <div class="row">
+        <label>Transition <b data-o="trans" data-d="2" data-u="s"></b></label>
+        <input type="range" data-k="trans" min="0.3" max="1.8" step="0.05" aria-label="Transition length">
+      </div>
+      <div class="row">
+        <label>Slow zoom <b data-o="kb" data-u="%"></b></label>
+        <input type="range" data-k="kb" min="0" max="12" step="1" aria-label="Slow zoom">
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CENTER: PREVIEW ============ -->
+  <section class="stagecol" id="stage" aria-label="Preview">
+    <div class="cwrap">
+      <canvas id="cv" width="1280" height="720" aria-label="Video preview"></canvas>
+      <div class="empty" id="empty">
+        <h1>Grid Video<sup>®</sup></h1>
+        <p>Drop photos here and watch them break into a grid.</p>
+        <button class="pill" id="pick">Choose photos</button>
+      </div>
+    </div>
+    <div class="tp">
+      <button class="play" id="play" disabled aria-label="Play">▶</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" disabled aria-label="Timeline">
+      <span class="time" id="time">0:00 / 0:00</span>
+      <button class="ghost" id="frame" disabled>Save frame</button>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM: FILMSTRIP ============ -->
+  <div class="strip" id="strip">
+    <div class="sact">
+      <button class="ghost" id="shuf" disabled>Shuffle</button>
+      <button class="ghost" id="rev" disabled>Reverse</button>
+      <button class="ghost" id="clr" disabled>Clear</button>
+    </div>
+    <div class="film" id="film"></div>
+  </div>
+
+  <!-- ============ RIGHT: OUTPUT ============ -->
+  <aside class="pl p-ou" aria-label="Output">
+    <h2>( Output ) <span id="count" class="mut"></span></h2>
+
+    <div class="g"><h3>Format</h3>
+      <div class="row"><span class="l">Shape</span>
+        <div class="seg" data-k="aspect">
+          <button data-v="16:9">16:9</button><button data-v="4:3">4:3</button><button data-v="5:4">5:4</button>
+        </div>
+      </div>
+      <div class="row"><span class="l">Quality</span>
+        <div class="seg" data-k="q" data-num>
+          <button data-v="720">720p</button><button data-v="1080">1080p</button>
+        </div>
+      </div>
+      <div class="row"><span class="l">Frame rate</span>
+        <div class="seg" data-k="fps" data-num>
+          <button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="g"><h3>Text</h3>
+      <div class="row"><input type="text" data-k="tl" maxlength="40" placeholder="Left text" aria-label="Left text"></div>
+      <div class="row"><input type="text" data-k="tr" maxlength="40" placeholder="Right text" aria-label="Right text"></div>
+      <div class="row">
+        <div class="seg" data-k="tpos">
+          <button data-v="top">Top</button><button data-v="mid">Middle</button><button data-v="bottom">Bottom</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Size <b data-o="tsize" data-d="1"></b></label>
+        <input type="range" data-k="tsize" min="2.5" max="9" step="0.5" aria-label="Text size">
+      </div>
+    </div>
+
+    <div class="g"><h3>Soundtrack</h3>
+      <input type="file" id="aud" accept="audio/*" hidden>
+      <div class="chips">
+        <label class="fb" for="aud" tabindex="0">Choose audio</label>
+        <button class="ghost" id="auddel" hidden>Remove</button>
+      </div>
+      <p class="mut" id="aname" style="margin:8px 0 0">No audio. Fades out at the end.</p>
+      <div class="row">
+        <label>Volume <b data-o="vol" data-u="%"></b></label>
+        <input type="range" data-k="vol" min="0" max="100" step="5" aria-label="Volume">
+      </div>
+    </div>
+
+    <div class="mk">
+      <button class="pill" id="make" disabled>Create video</button>
+      <div class="bar" id="bar"><i id="fill"></i></div>
+      <div id="msg" role="status"></div>
+      <div id="result">
+        <video id="vid" controls playsinline></video>
+        <button class="ghost" id="save">Save video</button>
+      </div>
+    </div>
+
+    <p class="mut" style="margin-top:18px">Photos stay on your device. No uploads.<br>© 2026 madeatblur®</p>
+  </aside>
+</div>
+
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<!-- Classic scripts (bukan type="module") supaya tetap jalan saat dibuka langsung via file:// -->
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/player.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blob Tracker® — madeatblur®</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/blob.css">
+</head>
+<body>
+
+<header class="top">
+  <a href="index.html" class="brand">madeatblur®</a>
+  <nav class="tnav" aria-label="Tools">
+    <a href="index.html">Studio</a>
+    <a href="grid.html">Grid Video</a>
+    <a href="blob.html" aria-current="page">Blob Tracker</a>
+  </nav>
+  <a href="https://madeatblur.pages.dev/#top">Portfolio ↗</a>
+</header>
+
+<div class="ws ws-blob" id="ws">
+
+  <!-- ============ STAGE: VIDEO + TRACKER OVERLAY ============ -->
+  <section class="stagecol" id="stage" aria-label="Preview">
+    <div class="cwrap" id="dropZone">
+      <div class="media-box">
+        <video id="videoElement" playsinline muted loop></video>
+        <canvas id="trackingCanvas"></canvas>
+      </div>
+      <div class="empty" id="dropOverlay">
+        <h1>Blob Tracker<sup>®</sup></h1>
+        <p>Drop a video here or test with the sample clip.</p>
+        <button class="pill" id="pickVideo">Choose video</button>
+      </div>
+    </div>
+    <div class="tp">
+      <button class="play" id="playPauseBtn" disabled aria-label="Play">▶</button>
+      <input type="range" id="progressBar" min="0" max="100" value="0" step="0.01" aria-label="Timeline">
+      <span class="time" id="timeDisplay">0:00 / 0:00</span>
+      <button class="ghost" id="pickVideoBar">Choose video</button>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM: SOURCE & STATS ============ -->
+  <div class="strip bstrip">
+    <div class="bstrip-left">
+      <div class="seg" style="width:150px">
+        <button id="tabFile" aria-pressed="true">File</button>
+        <button id="tabWebcam">Webcam</button>
+      </div>
+      <select id="sampleSelector" class="bsel bsel-inline" aria-label="Sample clip">
+        <option value="assets/sample_lights.mp4" selected>Festival Lights</option>
+        <option value="assets/reel_sample.mp4">Reel Demo Clip</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="loopToggle" checked> Loop</label>
+    </div>
+    <div class="bstrip-right">
+      <span class="bstat" id="blobCountBadge">0 blobs</span>
+      <span class="bstat">·</span>
+      <span class="bstat" id="fpsBadge">— fps</span>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: CONTROLS ============ -->
+  <aside class="pl p-ou" aria-label="Blob Controls">
+    <h2>( Blob Tracker )</h2>
+
+    <div class="g"><h3>Detection</h3>
+      <div class="row">
+        <span class="l">Blob color</span>
+        <select id="colorModeSelect" class="bsel" aria-label="Blob color">
+          <option value="white" selected>White / Lights</option>
+          <option value="red">Red</option>
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+          <option value="yellow">Yellow</option>
+          <option value="cyan">Cyan</option>
+          <option value="purple">Purple</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+      <div class="row" id="customColorGroup" style="display:none">
+        <div class="crow">
+          <span class="l">Custom color</span>
+          <span class="cpick">
+            <span class="hex" id="customColorHex">#00ffcc</span>
+            <input type="color" id="customColorPicker" value="#00ffcc" class="swatch" aria-label="Custom blob color">
+          </span>
+        </div>
+      </div>
+      <div class="row">
+        <label>Threshold <b id="thresholdVal">190</b></label>
+        <input type="range" id="thresholdSlider" min="50" max="255" value="190" aria-label="Intensity threshold">
+      </div>
+      <div class="row">
+        <label>Min radius <b id="minRadiusVal">2px</b></label>
+        <input type="range" id="minRadiusSlider" min="1" max="20" value="2" aria-label="Minimum blob radius">
+      </div>
+      <div class="row">
+        <label>Max radius <b id="maxRadiusVal">60px</b></label>
+        <input type="range" id="maxRadiusSlider" min="10" max="150" value="60" aria-label="Maximum blob radius">
+      </div>
+    </div>
+
+    <div class="g"><h3>Overlay</h3>
+      <div class="crow">
+        <label class="chk"><input type="checkbox" id="showBoxesCheckbox" checked> Bounding box</label>
+        <span class="cpick">
+          <span class="hex" id="boxColorHex">#ffffff</span>
+          <input type="color" id="boxColorPicker" value="#ffffff" class="swatch" aria-label="Box color">
+        </span>
+      </div>
+      <div class="row">
+        <div class="seg" id="boxStyleGroup">
+          <button data-val="square" aria-pressed="true">Square</button>
+          <button data-val="corners">Corners</button>
+          <button data-val="circle">Circle</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="crow">
+          <label class="chk"><input type="checkbox" id="showCoordsCheckbox" checked> Coordinates (x, y)</label>
+          <span class="cpick">
+            <span class="hex" id="coordColorHex">#ffffff</span>
+            <input type="color" id="coordColorPicker" value="#ffffff" class="swatch" aria-label="Coordinate color">
+          </span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="crow">
+          <label class="chk"><input type="checkbox" id="showLinesCheckbox" checked> Constellation lines</label>
+          <span class="cpick">
+            <span class="hex" id="lineColorHex">#ffffff</span>
+            <input type="color" id="lineColorPicker" value="#ffffff" class="swatch" aria-label="Line color">
+          </span>
+        </div>
+      </div>
+      <div class="row">
+        <label>Connect distance <b id="maxDistanceVal">95px</b></label>
+        <input type="range" id="maxDistanceSlider" min="20" max="250" value="95" aria-label="Connect distance">
+      </div>
+      <div class="row">
+        <label>Max links / blob <b id="maxConnectionsVal">3</b></label>
+        <input type="range" id="maxConnectionsSlider" min="1" max="8" value="3" aria-label="Max links per blob">
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="showTrailsCheckbox"> Motion trails</label>
+      </div>
+    </div>
+
+    <div class="g"><h3>Watermark</h3>
+      <div class="row">
+        <input type="text" id="watermarkInput" value="madeatblur®" maxlength="40" placeholder="Your tag here…" aria-label="Watermark">
+      </div>
+    </div>
+
+    <div class="mk">
+      <button class="pill" id="exportBtn" disabled>Create video</button>
+    </div>
+
+    <p class="mut" style="margin-top:18px">Video stays on your device. No uploads.<br>© 2026 madeatblur®</p>
+  </aside>
+</div>
+
+<input type="file" id="fileInput" accept="video/*" hidden>
+
+<!-- Export Progress Modal -->
+<div class="bmodal" id="exportModal">
+  <div class="bmbox">
+    <h3>Exporting video…</h3>
+    <p>Rendering full-FPS frames with exact timestamps.</p>
+    <div class="bprog"><i id="exportProgressBar"></i></div>
+    <div class="bmeta">
+      <span id="exportStatus">Initializing…</span>
+      <b id="exportPercent">0%</b>
+    </div>
+    <div class="bmact">
+      <button class="ghost" id="cancelExportBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="bmodal" id="resultModal">
+  <div class="bmbox wide">
+    <h3>Done. Your tracked video is ready.</h3>
+    <div class="bvidwrap">
+      <video id="resultVideo" controls playsinline></video>
+    </div>
+    <div class="bmact">
+      <button class="ghost" id="closeResultBtn">Close</button>
+      <button class="pill" id="downloadResultBtn">Save video</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/blob.js"></script>
+</body>
+</html>

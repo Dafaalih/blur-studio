@@ -12,9 +12,29 @@
   border-bottom: 1px solid var(--fg);
 }
 .top b { font-weight: 600; font-size: 1.05rem; }
+.top .brand { padding: 0; font-weight: 600; font-size: 1.05rem; }
+.top .brand:hover { background: none; color: inherit; }
 .top .c { color: var(--mut); font-size: .85rem; }
 .top a { text-decoration: none; font-size: .9rem; padding: 2px 6px; }
 .top a:hover { background: var(--accent); color: var(--on); }
+
+.tnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.top .tnav a {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: .82rem;
+  color: var(--mut);
+  transition: background .15s, color .15s;
+}
+.top .tnav a:hover { background: var(--bg2); color: var(--fg); }
+.top .tnav a[aria-current="page"] { background: var(--accent); color: var(--on); font-weight: 500; }
 
 .ws { display: grid; grid-template-columns: minmax(0, 1fr); }
 
@@ -42,7 +62,7 @@
   justify-content: center;
   padding: 18px;
 }
-canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; background: #000; box-shadow: 0 0 0 1px var(--fg); }
+#cv { width: auto; height: auto; max-width: 100%; max-height: 100%; background: #000; box-shadow: 0 0 0 1px var(--fg); }
 
 /* transport bar under the canvas */
 .tp {
@@ -75,6 +95,10 @@ canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; backgroun
     grid-template-areas: "st sg ou" "st fl ou";
     height: calc(100dvh - 58px - env(safe-area-inset-top, 0px));
   }
+  .ws.ws-blob {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-areas: "sg ou" "fl ou";
+  }
   .pl { overflow-y: auto; }
   .p-st { grid-area: st; border-right: 1px solid var(--fg); }
   .p-ou { grid-area: ou; border-left: 1px solid var(--fg); }
@@ -101,5 +125,8 @@ canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; backgroun
   .strip { order: -1; border-top: 0; }
 }
 @media (max-width: 700px) {
+  .top { flex-wrap: wrap; gap: 8px 12px; }
   .top .c { display: none; }
+  .top .tnav { order: 3; width: 100%; justify-content: center; }
+  .top .tnav a { flex: 1; text-align: center; }
 }

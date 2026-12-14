@@ -33,6 +33,7 @@
 .row { display: grid; gap: 6px; margin-top: 12px; }
 .row:first-child { margin-top: 0; }
 .row label, .row .l { display: flex; justify-content: space-between; color: var(--mut); font-size: .85rem; }
+.row label.chk { justify-content: flex-start; color: var(--fg); font-size: .9rem; }
 .row label b { color: var(--fg); font-weight: 500; }
 input[type="range"] { width: 100%; accent-color: var(--fg); }
 input[type="text"] {
@@ -46,7 +47,7 @@ input[type="text"] {
 /* buttons */
 .fb { display: inline-block; border: 1px solid var(--fg); border-radius: 999px; padding: 5px 13px; font-size: .88rem; }
 .fb:hover { background: var(--accent); color: var(--on); }
-.ghost { border: 1px solid var(--fg); border-radius: 999px; padding: 5px 12px; font-size: .85rem; }
+.ghost { border: 1px solid var(--fg); border-radius: 999px; padding: 5px 12px; font-size: .85rem; white-space: nowrap; flex: none; }
 .ghost:hover:not(:disabled) { background: var(--accent); color: var(--on); }
 .ghost:disabled { opacity: .4; }
 .pill { border-radius: 999px; padding: 12px 24px; background: var(--accent); color: var(--on); font-weight: 500; transition: transform .15s; }

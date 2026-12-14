@@ -191,5 +191,6 @@
 @media (max-width: 700px) {
   .top { flex-wrap: wrap; gap: 8px 12px; }
   .top .brand span { display: inline; }
-  .tnav { order: 3; width: 100%; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .tnav { order: 3; width: 100%; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .tnav a { font-size: 12px; }
 }

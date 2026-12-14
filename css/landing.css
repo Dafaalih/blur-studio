@@ -170,7 +170,7 @@
 /* tool showcase cards */
 .tcards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: clamp(16px, 2.4vw, 32px);
   padding: 36px var(--pad) 0;
 }

@@ -59,7 +59,7 @@
       </div>
       <div class="row"><span class="l">Position</span>
         <div class="seg" data-k="posMode">
-          <button data-v="auto">Auto</button><button data-v="center">Center</button><button data-v="custom">Custom</button>
+          <button data-v="auto">Auto</button><button data-v="center">Center</button>
         </div>
       </div>
       <div class="row"><span class="l">Frame</span>
@@ -67,15 +67,10 @@
           <button data-v="shadow">Shadow</button><button data-v="border">Border</button><button data-v="none">Clean</button>
         </div>
       </div>
-      <p class="mut" style="margin:10px 0 0">Tip: pause &amp; drag the small photo on preview to place it anywhere.</p>
-      <div class="chips" style="margin-top:8px">
-        <button id="resetPos" class="ghost">Reset positions</button>
-      </div>
     </div>
 
     <div class="g"><h3>Effects</h3>
       <div class="chips">
-        <button data-t="fxDust">Dust</button>
         <button data-t="fxGrain">Grain</button>
         <button data-t="fxDreamy">Dreamy</button>
         <button data-t="fxWarm">Warm</button>
@@ -91,7 +86,7 @@
   <!-- ============ CENTER: PREVIEW ============ -->
   <section class="stagecol" id="stage" aria-label="Preview">
     <div class="cwrap">
-      <canvas id="cv" width="1080" height="720" style="touch-action:none" aria-label="Video preview"></canvas>
+      <canvas id="cv" width="1080" height="720" aria-label="Video preview"></canvas>
       <div class="empty" id="empty">
         <h1>Photo Zoom<sup>®</sup></h1>
         <p>Drop photos here and watch them zoom out into each other.</p>
@@ -135,14 +130,6 @@
         <div class="seg" data-k="fps" data-num>
           <button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button>
         </div>
-      </div>
-    </div>
-
-    <div class="g"><h3>Watermark</h3>
-      <div class="row"><input type="text" data-k="tag" maxlength="40" placeholder="madeatblur® (optional)" aria-label="Watermark text"></div>
-      <div class="row">
-        <label>Size <b data-o="tsize" data-d="1"></b></label>
-        <input type="range" data-k="tsize" min="2" max="6" step="0.5" aria-label="Watermark size">
       </div>
     </div>
 

@@ -14,7 +14,7 @@
   }
 
   const S = {
-    photos: [],       // [{ src: canvas, thumb: dataURL, ix: null, iy: null }]
+    photos: [],       // [{ src: canvas, thumb: dataURL }]
     sel: -1,
     aspect: '3:2',
     q: 720,
@@ -24,10 +24,9 @@
     hold: .25,
     trans: .85,
     inset: 24,        // % of parent dimensions
-    posMode: 'auto',  // 'auto' | 'center' | 'custom'
+    posMode: 'auto',  // 'auto' | 'center'
     frame: 'shadow',  // 'shadow' | 'border' | 'none'
-    fxDust: false, fxGrain: false, fxDreamy: false, fxWarm: false, fxVig: false, fxAmt: 65,
-    tag: '', tsize: 3,
+    fxGrain: false, fxDreamy: false, fxWarm: false, fxVig: false, fxAmt: 65,
     vol: 80,
     t: 0, playing: false, busy: false
   };
@@ -59,11 +58,8 @@
 
   function getInset(idx) {
     const s = clamp(S.inset / 100, .1, .5);
-    const p = S.photos[idx];
     let ix = .5, iy = .5;
-    if (S.posMode === 'custom' && p && p.ix != null && p.iy != null) {
-      ix = p.ix; iy = p.iy;
-    } else if (S.posMode === 'auto') {
+    if (S.posMode === 'auto') {
       const a = AUTO_POS[idx % AUTO_POS.length];
       ix = a[0]; iy = a[1];
     }
@@ -83,7 +79,7 @@
     ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh);
   }
 
-  /* Effects: Dust, Dreamy, Warm, Vignette, Grain */
+  /* Effects: Dreamy, Warm, Vignette, Grain */
   let grainPat = null, bloomA = null, bloomB = null;
   function getGrain() {
     if (grainPat) return grainPat;
@@ -98,16 +94,6 @@
     x.putImageData(img, 0, 0);
     return (grainPat = ctx.createPattern(c, 'repeat'));
   }
-
-  const dustSpecs = Array.from({ length: 85 }, (_, idx) => ({
-    x: rnd(idx * 31 + 3),
-    y: rnd(idx * 67 + 9),
-    r: .7 + Math.pow(rnd(idx * 101 + 17), 2) * 3.4,
-    a: .18 + rnd(idx * 149 + 23) * .55,
-    vx: (rnd(idx * 193 + 5) - .5) * .04,
-    vy: -.015 - rnd(idx * 227 + 11) * .045,
-    warm: rnd(idx * 271 + 19) > .78
-  }));
 
   function applyEffects(t, W, H) {
     const amt = S.fxAmt / 100;
@@ -145,23 +131,6 @@
       ctx.restore();
     }
 
-    if (S.fxDust) {
-      ctx.save();
-      const scale = Math.min(W, H) / 720;
-      for (let i = 0; i < dustSpecs.length; i++) {
-        const d = dustSpecs[i];
-        const px = (((d.x + d.vx * t) % 1) + 1) % 1 * W;
-        const py = (((d.y + d.vy * t) % 1) + 1) % 1 * H;
-        ctx.beginPath();
-        ctx.arc(px, py, d.r * scale, 0, Math.PI * 2);
-        ctx.fillStyle = d.warm
-          ? `rgba(255,214,155,${d.a * amt})`
-          : `rgba(255,255,255,${d.a * amt})`;
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
     if (S.fxVig) {
       const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .28, W / 2, H / 2, Math.hypot(W, H) * .55);
       g.addColorStop(0, 'rgba(0,0,0,0)');
@@ -183,13 +152,9 @@
     }
   }
 
-  let activeTarget = null; // { childIdx, px, py, pw, ph, cx, cy, cw, ch }
-  let draggingInset = false;
-
   function frame(t) {
     const P = S.photos, n = P.length, W = cv.width, H = cv.height;
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    activeTarget = null;
     if (!n) return;
 
     const L = S.hold + S.trans;
@@ -232,10 +197,6 @@
       const cx = xp + wp * (ins.ix - ins.s / 2);
       const cy = yp + hp * (ins.iy - ins.s / 2);
 
-      if (j === innerStart) {
-        activeTarget = { childIdx: j, px: xp, py: yp, pw: wp, ph: hp, cx, cy, cw, ch };
-      }
-
       ctx.save();
       if (S.frame === 'shadow') {
         ctx.shadowColor = 'rgba(0,0,0,.55)';
@@ -255,25 +216,6 @@
     }
 
     applyEffects(t, W, H);
-
-    if (S.tag) {
-      const fs = Math.round(Math.min(W, H) * S.tsize / 100);
-      ctx.font = `500 ${fs}px "Inter",system-ui,sans-serif`;
-      ctx.fillStyle = 'rgba(255,255,255,.88)';
-      ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = fs * .4;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(S.tag, W / 2, H - Math.max(12, H * .03));
-      ctx.shadowBlur = 0;
-    }
-
-    if (draggingInset && activeTarget) {
-      ctx.save();
-      ctx.strokeStyle = '#D8F85E';
-      ctx.lineWidth = Math.max(2, W / 450);
-      ctx.setLineDash([6, 4]);
-      ctx.strokeRect(activeTarget.cx, activeTarget.cy, activeTarget.cw, activeTarget.ch);
-      ctx.restore();
-    }
   }
   window.PZ.frame = frame;
 
@@ -355,38 +297,6 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  /* Interactive drag on canvas to place inset photo */
-  function updateDragFromEvent(e) {
-    if (!activeTarget) return;
-    const rect = cv.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width * cv.width;
-    const y = (e.clientY - rect.top) / rect.height * cv.height;
-    const s = S.inset / 100;
-    const p = S.photos[activeTarget.childIdx];
-    if (!p) return;
-    p.ix = clamp((x - activeTarget.px) / activeTarget.pw, s / 2 + .02, 1 - s / 2 - .02);
-    p.iy = clamp((y - activeTarget.py) / activeTarget.ph, s / 2 + .02, 1 - s / 2 - .02);
-    if (S.posMode !== 'custom') { S.posMode = 'custom'; sync(); }
-    frame(S.t);
-  }
-  cv.addEventListener('pointerdown', e => {
-    if (S.playing || S.busy || !activeTarget) return;
-    draggingInset = true;
-    cv.setPointerCapture(e.pointerId);
-    updateDragFromEvent(e);
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!draggingInset) return;
-    updateDragFromEvent(e);
-  });
-  const endDrag = () => {
-    if (!draggingInset) return;
-    draggingInset = false;
-    frame(S.t);
-  };
-  cv.addEventListener('pointerup', endDrag);
-  cv.addEventListener('pointercancel', endDrag);
-
   /* Photos upload & filmstrip */
   const MAX = 1800;
   async function decode(f) {
@@ -414,7 +324,7 @@
         const t = document.createElement('canvas'), tk = 160 / Math.max(c.width, c.height);
         t.width = Math.round(c.width * tk); t.height = Math.round(c.height * tk);
         t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-        S.photos.push({ src: c, thumb: t.toDataURL('image/jpeg', .7), ix: null, iy: null });
+        S.photos.push({ src: c, thumb: t.toDataURL('image/jpeg', .7) });
       } catch (_) {
         $('#msg').textContent = 'One photo could not be read: ' + f.name;
       }
@@ -479,12 +389,6 @@
       armed = 0; e.target.textContent = 'Clear';
       pause(); S.photos = []; S.sel = -1; S.t = 0; refresh();
     }
-  };
-
-  $('#resetPos').onclick = () => {
-    S.photos.forEach(p => { p.ix = null; p.iy = null; });
-    S.posMode = 'auto';
-    sync(); refresh();
   };
 
   $('#pick').onclick = () => $('#file').click();

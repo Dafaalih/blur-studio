@@ -221,7 +221,7 @@
 
   /* Audio soundtrack */
   const au = new Audio();
-  let AC, dest, gain;
+  let AC, dest, gain, audioFile = null;
   function readyAudio() {
     if (!AC) {
       AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -404,6 +404,7 @@
 
   $('#aud').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
+    audioFile = f;
     if (au.src) URL.revokeObjectURL(au.src);
     au.src = URL.createObjectURL(f);
     $('#aname').textContent = f.name;
@@ -411,7 +412,7 @@
     e.target.value = '';
   };
   $('#auddel').onclick = () => {
-    au.pause(); URL.revokeObjectURL(au.src); au.removeAttribute('src'); au.load();
+    au.pause(); audioFile = null; URL.revokeObjectURL(au.src); au.removeAttribute('src'); au.load();
     $('#aname').textContent = 'No audio. Fades out at the end.';
     $('#auddel').hidden = true;
   };
@@ -470,7 +471,7 @@
     sync(); refresh();
   });
 
-  /* Export video via MediaRecorder */
+  /* Export video (WebCodecs MP4/WebM offline render + MediaRecorder fallback) */
   let out = null, videoURL = null;
   function setBusy(b) {
     S.busy = b;
@@ -481,74 +482,48 @@
     pause();
     $('#result').style.display = 'none';
     $('#msg').textContent = 'Preparing…';
-
-    const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    const mime = window.MediaRecorder && cv.captureStream && types.find(t => MediaRecorder.isTypeSupported(t));
-    if (!mime) { $('#msg').textContent = 'This browser can’t record video. Try the latest Chrome, Edge or Safari.'; return; }
+    if (!window.StudioEncode) throw new Error('Encoder not loaded.');
 
     setBusy(true);
     const bar = $('#bar'), fill = $('#fill'), T = total();
     bar.style.display = 'block'; fill.style.width = '0';
 
-    const stream = cv.captureStream(S.fps);
-    if (audio.has()) { const tr = audio.track(); if (tr) stream.addTrack(tr); }
+    try {
+      out = await window.StudioEncode.exportVideo({
+        cv,
+        duration: T,
+        fps: S.fps,
+        bitrate: S.q >= 1080 ? 14e6 : 8e6,
+        renderFrame: frame,
+        audioFile: audio.has() ? audioFile : null,
+        vol: S.vol,
+        audioFallback: audio.has() ? {
+          startTrack: () => { const tr = audio.track(); if (tr) audio.start(0); return tr; },
+          fade: t => audio.fade(t),
+          stop: () => audio.pause()
+        } : null,
+        onProgress: r => {
+          fill.style.width = (r * 100) + '%';
+          $('#msg').textContent = 'Creating video… ' + Math.round(r * 100) + '%';
+        }
+      });
 
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: S.q >= 1080 ? 14e6 : 8e6 });
-    const chunks = [];
-    let hidden = false;
-    const onVis = () => { if (document.hidden) hidden = true; };
-    document.addEventListener('visibilitychange', onVis);
-
-    const finish = () => {
-      document.removeEventListener('visibilitychange', onVis);
-      bar.style.display = 'none';
-      setBusy(false);
-    };
-
-    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    rec.onstop = () => {
-      audio.pause();
-      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-      const blob = new Blob(chunks, { type: mime.split(';')[0] });
-      out = { blob, ext };
       if (videoURL) URL.revokeObjectURL(videoURL);
-      videoURL = URL.createObjectURL(blob);
+      videoURL = URL.createObjectURL(out.blob);
       $('#vid').src = videoURL;
       $('#result').style.display = 'grid';
-      $('#save').textContent = 'Save video (.' + ext + ')';
+      $('#save').textContent = 'Save video (.' + out.ext + ')';
       $('#msg').textContent = 'Done. Your video is ready.';
-      finish();
       $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       setT(0);
-    };
-
-    rec.start(250);
-    audio.start(0);
-    let s0 = null;
-
-    const tick = now => {
-      try {
-        if (hidden) {
-          rec.onstop = null; try { rec.stop(); } catch (_) {}
-          audio.pause(); finish();
-          $('#msg').textContent = 'Stopped: the tab was hidden. Keep this tab in front while the video is being created.';
-          return;
-        }
-        if (s0 === null) s0 = now;
-        const t = Math.max(0, (now - s0) / 1000);
-        if (t >= T) { frame(T); fill.style.width = '100%'; setTimeout(() => rec.stop(), 250); return; }
-        frame(t); audio.fade(t);
-        fill.style.width = t / T * 100 + '%';
-        $('#msg').textContent = 'Creating video… ' + Math.round(t / T * 100) + '% (keep this tab open)';
-        requestAnimationFrame(tick);
-      } catch (e) {
-        console.error(e);
-        rec.onstop = null; try { rec.stop(); } catch (_) {}
-        audio.pause(); finish();
-        $('#msg').textContent = 'Stopped: ' + (e && e.message || e);
-      }
-    };
-    requestAnimationFrame(tick);
+    } catch (e) {
+      console.error(e);
+      $('#msg').textContent = 'Stopped: ' + (e && e.message || e);
+    } finally {
+      audio.pause();
+      bar.style.display = 'none';
+      setBusy(false);
+    }
   }
 
   $('#make').onclick = () => create().catch(e => {

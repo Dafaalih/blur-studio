@@ -2,7 +2,7 @@
 (function () {
   const S = GV.state, { $, clamp } = GV;
   const au = new Audio();
-  let AC, dest, gain;
+  let AC, dest, gain, file = null;
 
   function ready() {
     if (!AC) {
@@ -26,11 +26,13 @@
     },
     fade(t) { if (au.src && gain) gain.gain.value = S.vol / 100 * clamp((GV.total() - t) / 1); },
     pause() { au.pause(); },
-    track() { ready(); return dest.stream.getAudioTracks()[0] || null; }
+    track() { ready(); return dest.stream.getAudioTracks()[0] || null; },
+    file: () => file
   };
 
   $('#aud').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
+    file = f;
     if (au.src) URL.revokeObjectURL(au.src);
     au.src = URL.createObjectURL(f);
     $('#aname').textContent = f.name;
@@ -38,7 +40,7 @@
     e.target.value = '';
   };
   $('#auddel').onclick = () => {
-    au.pause(); URL.revokeObjectURL(au.src); au.removeAttribute('src'); au.load();
+    au.pause(); file = null; URL.revokeObjectURL(au.src); au.removeAttribute('src'); au.load();
     $('#aname').textContent = 'No audio. Fades out at the end.';
     $('#auddel').hidden = true;
   };

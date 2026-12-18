@@ -26,6 +26,8 @@
     inset: 24,        // % of parent dimensions
     posMode: 'auto',  // 'auto' | 'center'
     frame: 'shadow',  // 'shadow' | 'border' | 'none'
+    cBorder: 0,       // tebal border pinggir frame video, % sisi terpendek (0 = mati)
+    cBorderColor: '#ffffff',
     fxGrain: false, fxDreamy: false, fxWarm: false, fxVig: false, fxAmt: 65,
     vol: 80,
     t: 0, playing: false, busy: false
@@ -216,6 +218,16 @@
     }
 
     applyEffects(t, W, H);
+
+    /* Border di pinggir seluruh frame video (di atas efek, jadi tetap bersih) */
+    if (S.cBorder > 0) {
+      const lw = Math.round(Math.min(W, H) * S.cBorder / 100);
+      ctx.fillStyle = S.cBorderColor;
+      ctx.fillRect(0, 0, W, lw);
+      ctx.fillRect(0, H - lw, W, lw);
+      ctx.fillRect(0, lw, lw, H - 2 * lw);
+      ctx.fillRect(W - lw, lw, lw, H - 2 * lw);
+    }
   }
   window.PZ.frame = frame;
 
@@ -237,9 +249,9 @@
     start(t) {
       if (!au.src) return;
       readyAudio();
-      try { au.currentTime = Math.min(t, (au.duration || t + 1) - .05); } catch (_) {}
+      try { au.currentTime = Math.min(t, (au.duration || t + 1) - .05); } catch (_) { }
       gain.gain.value = S.vol / 100;
-      au.play().catch(() => {});
+      au.play().catch(() => { });
     },
     fade(t) { if (au.src && gain) gain.gain.value = S.vol / 100 * clamp((total() - t) / 1); },
     pause() { au.pause(); },

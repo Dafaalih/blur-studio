@@ -249,9 +249,9 @@
     start(t) {
       if (!au.src) return;
       readyAudio();
-      try { au.currentTime = Math.min(t, (au.duration || t + 1) - .05); } catch (_) { }
+      try { au.currentTime = Math.min(t, (au.duration || t + 1) - .05); } catch (_) {}
       gain.gain.value = S.vol / 100;
-      au.play().catch(() => { });
+      au.play().catch(() => {});
     },
     fade(t) { if (au.src && gain) gain.gain.value = S.vol / 100 * clamp((total() - t) / 1); },
     pause() { au.pause(); },
@@ -311,7 +311,7 @@
 
   /* Photos upload & filmstrip */
   const MAX = 1800;
-  async function decode(f) {
+  async function decodeNative(f) {
     try { return await createImageBitmap(f, { imageOrientation: 'from-image' }); }
     catch (_) {
       return new Promise((res, rej) => {
@@ -322,11 +322,38 @@
       });
     }
   }
+  /* HEIC/HEIF (foto iPhone): dikonversi ke JPEG di browser kalau browser tidak bisa baca sendiri */
+  const isHeic = f => /image\/hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+  let heicLib = null;
+  function loadHeic() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (heicLib) return heicLib;
+    heicLib = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      s.onload = () => res(window.heic2any);
+      s.onerror = () => { heicLib = null; rej(new Error('heic library failed to load')); };
+      document.head.appendChild(s);
+    });
+    return heicLib;
+  }
+  async function decode(f) {
+    if (!isHeic(f)) return decodeNative(f);
+    try { return await decodeNative(f); }
+    catch (_) {
+      const lib = await loadHeic();
+      const out = await lib({ blob: f, toType: 'image/jpeg', quality: .92 });
+      return decodeNative(Array.isArray(out) ? out[0] : out);
+    }
+  }
+
   async function addFiles(files) {
     for (const f of files) {
-      if (!f.type.startsWith('image/')) continue;
+      if (!f.type.startsWith('image/') && !isHeic(f)) continue;
       try {
+        if (isHeic(f)) $('#msg').textContent = 'Converting HEIC: ' + f.name + '…';
         const b = await decode(f);
+        if (isHeic(f)) $('#msg').textContent = '';
         const w = b.width || b.naturalWidth, h = b.height || b.naturalHeight;
         const k = Math.min(1, MAX / Math.max(w, h));
         const c = document.createElement('canvas');
